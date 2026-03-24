@@ -54,6 +54,54 @@
               </div>
             </div>
           </div>
+
+          <!-- 三方案对比表格 -->
+          <div v-if="routeResults && hasMultipleResults" style="margin-top:16px">
+            <el-divider content-position="left">方案对比表</el-divider>
+            <el-table :data="comparisonData" border size="small" stripe
+              :header-cell-style="{background:'#f5f7fa',fontWeight:600,textAlign:'center'}"
+              :cell-style="{textAlign:'center'}">
+              <el-table-column prop="label" label="指标" width="80" fixed>
+                <template slot-scope="{row}">
+                  <b>{{ row.label }}</b>
+                </template>
+              </el-table-column>
+              <el-table-column label="距离最短" min-width="100">
+                <template slot="header">
+                  <el-tag type="success" size="mini" effect="dark">距离最短</el-tag>
+                </template>
+                <template slot-scope="{row}">
+                  <span :style="{color: row.bestKey === 'shortest' ? '#27ae60' : '', fontWeight: row.bestKey === 'shortest' ? 'bold' : ''}">
+                    {{ row.shortest }}
+                  </span>
+                  <i v-if="row.bestKey === 'shortest'" class="el-icon-star-on" style="color:#27ae60;margin-left:4px"></i>
+                </template>
+              </el-table-column>
+              <el-table-column label="费用最低" min-width="100">
+                <template slot="header">
+                  <el-tag type="warning" size="mini" effect="dark">费用最低</el-tag>
+                </template>
+                <template slot-scope="{row}">
+                  <span :style="{color: row.bestKey === 'cheapest' ? '#f39c12' : '', fontWeight: row.bestKey === 'cheapest' ? 'bold' : ''}">
+                    {{ row.cheapest }}
+                  </span>
+                  <i v-if="row.bestKey === 'cheapest'" class="el-icon-star-on" style="color:#f39c12;margin-left:4px"></i>
+                </template>
+              </el-table-column>
+              <el-table-column label="综合最优" min-width="100">
+                <template slot="header">
+                  <el-tag size="mini" effect="dark">综合最优</el-tag>
+                </template>
+                <template slot-scope="{row}">
+                  <span :style="{color: row.bestKey === 'balanced' ? '#2e86c1' : '', fontWeight: row.bestKey === 'balanced' ? 'bold' : ''}">
+                    {{ row.balanced }}
+                  </span>
+                  <i v-if="row.bestKey === 'balanced'" class="el-icon-star-on" style="color:#2e86c1;margin-left:4px"></i>
+                </template>
+              </el-table-column>
+            </el-table>
+          </div>
+          </div>
         </el-card>
 
         <!-- 路段管理 -->
@@ -137,6 +185,29 @@ export default {
       stationMap: {}, chart: null,
       segmentDialogVisible: false,
       segmentForm: { id: null, startStationId: null, endStationId: null, distance: 0, tollFee: 0, duration: 0 }
+    }
+  },
+  computed: {
+    hasMultipleResults() {
+      if (!this.routeResults) return false
+      return this.routeResults.shortest || this.routeResults.cheapest || this.routeResults.balanced
+    },
+    comparisonData() {
+      if (!this.routeResults) return []
+      const r = this.routeResults
+      const s = r.shortest, c = r.cheapest, b = r.balanced
+      const getVal = (obj, key) => obj ? obj[key] : '-'
+      const findBest = (key, lower) => {
+        const vals = { shortest: s ? Number(s[key]) : Infinity, cheapest: c ? Number(c[key]) : Infinity, balanced: b ? Number(b[key]) : Infinity }
+        if (lower) return Object.keys(vals).reduce((a, b) => vals[a] < vals[b] ? a : b)
+        return Object.keys(vals).reduce((a, b) => vals[a] > vals[b] ? a : b)
+      }
+      return [
+        { label: '距离(km)', shortest: getVal(s, 'totalDistance'), cheapest: getVal(c, 'totalDistance'), balanced: getVal(b, 'totalDistance'), bestKey: findBest('totalDistance', true) },
+        { label: '路费(元)', shortest: getVal(s, 'totalFee'), cheapest: getVal(c, 'totalFee'), balanced: getVal(b, 'totalFee'), bestKey: findBest('totalFee', true) },
+        { label: '时长(min)', shortest: getVal(s, 'totalDuration'), cheapest: getVal(c, 'totalDuration'), balanced: getVal(b, 'totalDuration'), bestKey: findBest('totalDuration', true) },
+        { label: '途经', shortest: s ? this.getPathNames(s.path).join('→') : '-', cheapest: c ? this.getPathNames(c.path).join('→') : '-', balanced: b ? this.getPathNames(b.path).join('→') : '-', bestKey: '' }
+      ]
     }
   },
   watch: { selectedRoute() { this.renderChart() } },
