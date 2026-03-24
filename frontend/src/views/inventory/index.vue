@@ -23,6 +23,9 @@
         <el-table-column prop="id" label="ID" width="60" />
         <el-table-column prop="goodsName" label="商品名称" width="160" />
         <el-table-column prop="goodsCode" label="编码" width="120" />
+        <el-table-column label="所属网点" width="120">
+          <template slot-scope="{row}">{{ getStationName(row.stationId) }}</template>
+        </el-table-column>
         <el-table-column prop="quantity" label="库存数量" width="100">
           <template slot-scope="{row}">
             <span :style="{ color: row.quantity <= row.warnThreshold ? '#e74c3c' : '#606266', fontWeight: 'bold' }">{{ row.quantity }}</span>
@@ -109,6 +112,7 @@ export default {
       finally { this.loading = false }
     },
     async loadStations() { const res = await getStationList(); this.stations = res.data },
+    getStationName(id) { const s = this.stations.find(s => s.id === id); return s ? s.name : '-' },
     handleAdd() { this.form = { id: null, stationId: null, goodsName: '', goodsCode: '', quantity: 0, unit: '件', warnThreshold: 10 }; this.dialogVisible = true },
     handleEdit(row) { this.form = { ...row }; this.dialogVisible = true },
     handleSubmit() {

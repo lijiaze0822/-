@@ -36,6 +36,9 @@
             </el-tag>
           </template>
         </el-table-column>
+        <el-table-column label="所属网点" width="120">
+          <template slot-scope="{row}">{{ getStationName(row.stationId) }}</template>
+        </el-table-column>
         <el-table-column prop="createTime" label="创建时间" width="170" />
         <el-table-column label="操作" width="160" fixed="right">
           <template slot-scope="{row}">
@@ -107,6 +110,7 @@ export default {
       try { const res = await getDriverPage(this.query); this.tableData = res.data.records; this.total = res.data.total } finally { this.loading = false }
     },
     async loadStations() { const res = await getStationList(); this.stations = res.data },
+    getStationName(id) { const s = this.stations.find(s => s.id === id); return s ? s.name : '-' },
     handleAdd() { this.form = { id: null, name: '', phone: '', idCard: '', licenseNumber: '', licenseType: 'B2', stationId: null }; this.dialogVisible = true },
     handleEdit(row) { this.form = { ...row }; this.dialogVisible = true },
     handleSubmit() {

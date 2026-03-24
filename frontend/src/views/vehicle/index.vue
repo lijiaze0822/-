@@ -35,6 +35,9 @@
         </el-table-column>
         <el-table-column prop="emissionFactor" label="排放因子" width="90" />
         <el-table-column prop="fuelConsumption" label="百公里油耗" width="100" />
+        <el-table-column label="所属网点" width="120">
+          <template slot-scope="{row}">{{ getStationName(row.stationId) }}</template>
+        </el-table-column>
         <el-table-column prop="status" label="状态" width="90">
           <template slot-scope="{row}">
             <el-tag :type="row.status==='IDLE'?'success':row.status==='RUNNING'?'warning':'danger'" size="small">
@@ -126,6 +129,7 @@ export default {
       try { const res = await getVehiclePage(this.query); this.tableData = res.data.records; this.total = res.data.total } finally { this.loading = false }
     },
     async loadStations() { const res = await getStationList(); this.stations = res.data },
+    getStationName(id) { const s = this.stations.find(s => s.id === id); return s ? s.name : '-' },
     handleAdd() {
       this.form = { id: null, plateNumber: '', type: 'MEDIUM', brand: '', maxLoad: 10, fuelType: 'DIESEL', emissionFactor: 2.61, fuelConsumption: 25, stationId: null }
       this.dialogVisible = true

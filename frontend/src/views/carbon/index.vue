@@ -51,7 +51,11 @@
 
           <el-table :data="tableData" v-loading="loading" stripe border size="small"
             :header-cell-style="{ background: '#f5f7fa', fontWeight: 600 }">
-            <el-table-column prop="orderId" label="订单ID" width="80" />
+            <el-table-column prop="orderId" label="订单ID" width="80">
+              <template slot-scope="{row}">
+                <el-link type="primary" @click="$router.push('/order/detail/'+row.orderId)">#{{ row.orderId }}</el-link>
+              </template>
+            </el-table-column>
             <el-table-column prop="distance" label="距离(km)" width="90" />
             <el-table-column prop="weight" label="重量(kg)" width="90" />
             <el-table-column prop="co2Emission" label="CO₂排放(kg)" width="110">
