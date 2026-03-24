@@ -99,7 +99,12 @@
 
         <el-card shadow="hover" class="chart-card" style="margin-top:16px">
           <div slot="header"><b><i class="el-icon-odometer" style="margin-right:6px"></i>减排仪表盘</b></div>
-          <div ref="gaugeChart" style="height:250px"></div>
+          <div ref="gaugeChart" style="height:200px"></div>
+        </el-card>
+
+        <el-card shadow="hover" class="chart-card" style="margin-top:16px">
+          <div slot="header"><b><i class="el-icon-medal" style="margin-right:6px"></i>碳等级分布</b></div>
+          <div ref="levelChart" style="height:200px"></div>
         </el-card>
       </el-col>
     </el-row>
@@ -194,7 +199,7 @@ export default {
         const res = await getCarbonPage(this.query)
         this.tableData = res.data.records
         this.total = res.data.total
-        this.$nextTick(() => this.renderCompareChart())
+        this.$nextTick(() => { this.renderCompareChart(); this.renderLevelChart() })
       } finally { this.loading = false }
     },
     async loadStats() {
@@ -205,7 +210,8 @@ export default {
     initCharts() {
       this.compareChart = echarts.init(this.$refs.compareChart)
       this.gaugeChart = echarts.init(this.$refs.gaugeChart)
-      this.charts.push(this.compareChart, this.gaugeChart)
+      this.levelChart = echarts.init(this.$refs.levelChart)
+      this.charts.push(this.compareChart, this.gaugeChart, this.levelChart)
       window.addEventListener('resize', () => this.charts.forEach(c => c.resize()))
     },
     renderCompareChart() {
@@ -246,6 +252,26 @@ export default {
           },
           title: { fontSize: 13, color: '#909399', offsetCenter: [0, '40%'] },
           data: [{ value: rate, name: '平均减排率' }]
+        }]
+      })
+    },
+    renderLevelChart() {
+      if (!this.levelChart || this.tableData.length === 0) return
+      let a = 0, b = 0, c = 0, d = 0
+      this.tableData.forEach(r => {
+        const rate = parseFloat(r.reductionRate) || 0
+        if (rate >= 20) a++
+        else if (rate >= 10) b++
+        else if (rate >= 0) c++
+        else d++
+      })
+      this.levelChart.setOption({
+        tooltip: { trigger: 'item' },
+        color: ['#27ae60', '#2e86c1', '#f39c12', '#e74c3c'],
+        series: [{ type: 'pie', radius: ['35%', '65%'],
+          data: [{ name: 'A级', value: a }, { name: 'B级', value: b }, { name: 'C级', value: c }, { name: 'D级', value: d }],
+          label: { formatter: '{b}: {c}', fontSize: 11 },
+          itemStyle: { borderRadius: 4, borderColor: '#fff', borderWidth: 2 }
         }]
       })
     },

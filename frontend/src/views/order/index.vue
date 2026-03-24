@@ -1,5 +1,33 @@
 <template>
   <div class="page-container">
+    <!-- 订单统计 -->
+    <el-row :gutter="16" style="margin-bottom:16px" v-if="orderStats">
+      <el-col :span="6">
+        <div class="order-stat-card" style="border-left:4px solid #2e86c1">
+          <div class="os-val" style="color:#2e86c1">{{ orderStats.total || 0 }}</div>
+          <div class="os-label">总订单</div>
+        </div>
+      </el-col>
+      <el-col :span="6">
+        <div class="order-stat-card" style="border-left:4px solid #f39c12">
+          <div class="os-val" style="color:#f39c12">{{ orderStats.created || 0 }}</div>
+          <div class="os-label">待分派</div>
+        </div>
+      </el-col>
+      <el-col :span="6">
+        <div class="order-stat-card" style="border-left:4px solid #e67e22">
+          <div class="os-val" style="color:#e67e22">{{ orderStats.inTransit || 0 }}</div>
+          <div class="os-label">运输中</div>
+        </div>
+      </el-col>
+      <el-col :span="6">
+        <div class="order-stat-card" style="border-left:4px solid #27ae60">
+          <div class="os-val" style="color:#27ae60">{{ orderStats.signed || 0 }}</div>
+          <div class="os-label">已签收</div>
+        </div>
+      </el-col>
+    </el-row>
+
     <el-card shadow="hover">
       <div slot="header" class="card-header">
         <span><i class="el-icon-document" style="margin-right:6px"></i>订单管理</span>
@@ -140,7 +168,7 @@
 </template>
 
 <script>
-import { getOrderPage, createOrder, deleteOrder, assignOrder, dispatchOrder, transitOrder, deliverOrder, signOrder, cancelOrder } from '@/api/order'
+import { getOrderPage, createOrder, deleteOrder, assignOrder, dispatchOrder, transitOrder, deliverOrder, signOrder, cancelOrder, getOrderStats } from '@/api/order'
 import { getStationList } from '@/api/station'
 import { getDriverList } from '@/api/driver'
 import { getVehicleList } from '@/api/vehicle'
@@ -154,7 +182,7 @@ export default {
   name: 'OrderManagement',
   data() {
     return {
-      loading: false, submitting: false,
+      loading: false, submitting: false, orderStats: null,
       createDialogVisible: false, assignDialogVisible: false,
       query: { current: 1, size: 10, keyword: '', status: '' },
       tableData: [], total: 0, selectedIds: [],
@@ -181,6 +209,7 @@ export default {
     }
     this.loadData()
     this.loadStations()
+    this.loadStats()
   },
   methods: {
     getEmptyOrder() {
@@ -197,6 +226,9 @@ export default {
       try { const res = await getOrderPage(this.query); this.tableData = res.data.records; this.total = res.data.total } finally { this.loading = false }
     },
     async loadStations() { const res = await getStationList(); this.stations = res.data },
+    async loadStats() {
+      try { const res = await getOrderStats(); this.orderStats = res.data } catch (e) { /* ignore */ }
+    },
     handleSelectionChange(rows) { this.selectedIds = rows.map(r => r.id) },
     handleAdd() { this.orderForm = this.getEmptyOrder(); this.createDialogVisible = true },
     submitOrder() {
@@ -245,6 +277,13 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.order-stat-card {
+  background: #fff; border-radius: 10px; padding: 16px 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: transform 0.3s;
+  &:hover { transform: translateY(-2px); }
+  .os-val { font-size: 28px; font-weight: bold; }
+  .os-label { font-size: 13px; color: #909399; margin-top: 2px; }
+}
 .page-container {
   .card-header { display:flex; justify-content:space-between; align-items:center; font-weight:bold; color:#1a5276; }
   .status-tabs { margin-bottom: 16px; }
