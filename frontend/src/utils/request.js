@@ -50,6 +50,10 @@ service.interceptors.response.use(
     }
     if (error.response && error.response.status === 429) {
       Message.warning('操作太频繁，请稍后再试')
+    } else if (error.code === 'ECONNABORTED') {
+      Message.error('请求超时，请检查网络连接')
+    } else if (!error.response) {
+      Message.error('无法连接服务器，请确认后端已启动')
     } else {
       Message.error(error.message || '网络异常')
     }

@@ -31,6 +31,7 @@ public class OrderController {
     private final VehicleService vehicleService;
     private final RouteOptimizeService routeOptimizeService;
     private final StationService stationService;
+    private final CarbonEmissionService carbonService;
 
     @GetMapping("/page")
     public Result<?> page(@RequestParam(defaultValue = "1") int current,
@@ -167,6 +168,50 @@ public class OrderController {
         }
 
         logStatus(id, oldStatus, "SIGNED", "签收完成");
+
+        // 签收后自动碳排放核算
+        try {
+            if (carbonService.count(new LambdaQueryWrapper<CarbonEmission>()
+                    .eq(CarbonEmission::getOrderId, id)) == 0) {
+                com.lta.algorithm.CarbonCalculator calculator = new com.lta.algorithm.CarbonCalculator();
+                Vehicle v = order.getVehicleId() != null ? vehicleService.getById(order.getVehicleId()) : null;
+                java.math.BigDecimal ef = v != null ? v.getEmissionFactor() : new java.math.BigDecimal("2.61");
+                java.math.BigDecimal fc = v != null ? v.getFuelConsumption() : new java.math.BigDecimal("30");
+                java.math.BigDecimal maxLoad = v != null ? v.getMaxLoad() : new java.math.BigDecimal("10");
+                java.math.BigDecimal dist = order.getPlannedDistance() != null ? order.getPlannedDistance() : new java.math.BigDecimal("300");
+
+                java.math.BigDecimal co2 = com.lta.algorithm.CarbonCalculator.calculate(dist, fc, ef, order.getWeight(), maxLoad);
+
+                CarbonEmission emission = new CarbonEmission();
+                emission.setOrderId(id);
+                emission.setVehicleId(order.getVehicleId());
+                emission.setDistance(dist);
+                emission.setWeight(order.getWeight());
+                emission.setEmissionFactor(ef);
+                emission.setFuelConsumption(fc);
+                emission.setCo2Emission(co2);
+
+                if (order.getOriginStationId() != null && order.getDestStationId() != null) {
+                    com.lta.algorithm.DijkstraAlgorithm.RouteResult shortest =
+                            routeOptimizeService.findShortestPath(order.getOriginStationId(), order.getDestStationId());
+                    if (shortest != null) {
+                        java.math.BigDecimal optDist = shortest.getTotalDistance();
+                        java.math.BigDecimal optCo2 = com.lta.algorithm.CarbonCalculator.calculate(optDist, fc, ef, order.getWeight(), maxLoad);
+                        emission.setOptimizedDistance(optDist);
+                        emission.setOptimizedEmission(optCo2);
+                        emission.setCarbonReduction(co2.subtract(optCo2));
+                        if (co2.compareTo(java.math.BigDecimal.ZERO) > 0) {
+                            emission.setReductionRate(co2.subtract(optCo2).divide(co2, 4, java.math.RoundingMode.HALF_UP)
+                                    .multiply(new java.math.BigDecimal("100")).setScale(2, java.math.RoundingMode.HALF_UP));
+                        }
+                    }
+                }
+                carbonService.save(emission);
+            }
+        } catch (Exception e) {
+            // carbon calculation failure should not block signing
+        }
+
         return Result.ok();
     }
 

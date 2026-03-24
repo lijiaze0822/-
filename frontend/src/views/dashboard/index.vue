@@ -153,12 +153,12 @@ export default {
     }
   },
   async created() {
-    const res = await getOverview()
-    this.overview = res.data
-    try {
-      const oRes = await request.get('/dashboard/recent-orders')
-      this.recentOrders = oRes.data || []
-    } catch (e) { /* ignore */ }
+    const [overviewRes, ordersRes] = await Promise.all([
+      getOverview(),
+      request.get('/dashboard/recent-orders').catch(() => ({ data: [] }))
+    ])
+    this.overview = overviewRes.data
+    this.recentOrders = ordersRes.data || []
   },
   mounted() {
     this.$nextTick(() => {
@@ -170,10 +170,17 @@ export default {
       this.renderVehicleUtilChart()
     })
     window.addEventListener('resize', this.handleResize)
+    this._refreshTimer = setInterval(async () => {
+      try {
+        const res = await getOverview()
+        this.overview = res.data
+      } catch (e) { /* ignore */ }
+    }, 30000)
   },
   beforeDestroy() {
     this.charts.forEach(c => c.dispose())
     window.removeEventListener('resize', this.handleResize)
+    if (this._refreshTimer) clearInterval(this._refreshTimer)
   },
   methods: {
     handleResize() { this.charts.forEach(c => c.resize()) },

@@ -231,7 +231,7 @@ export default {
     },
     async loadData() {
       this.loading = true
-      try { const res = await getOrderPage(this.query); this.tableData = res.data.records; this.total = res.data.total } finally { this.loading = false }
+      try { const res = await getOrderPage(this.query); this.tableData = res.data.records; this.total = res.data.total; this.loadStats() } finally { this.loading = false }
     },
     async loadStations() { const res = await getStationList(); this.stations = res.data },
     getStationName(id) { const s = this.stations.find(s => s.id === id); return s ? s.name : '-' },
