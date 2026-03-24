@@ -73,9 +73,17 @@
             <el-link type="primary" @click="$router.push('/order/detail/'+row.id)">{{ row.orderNo }}</el-link>
           </template>
         </el-table-column>
-        <el-table-column prop="senderName" label="寄件人" width="90" />
-        <el-table-column prop="receiverName" label="收件人" width="90" />
-        <el-table-column prop="weight" label="重量(kg)" width="90" />
+        <el-table-column prop="senderName" label="寄件人" width="80" />
+        <el-table-column prop="receiverName" label="收件人" width="80" />
+        <el-table-column label="线路" width="180">
+          <template slot-scope="{row}">
+            <span v-if="row.originStationId && row.destStationId" style="font-size:12px">
+              {{ getStationName(row.originStationId) }} → {{ getStationName(row.destStationId) }}
+            </span>
+            <span v-else style="color:#c0c4cc">-</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="weight" label="重量(kg)" width="85" />
         <el-table-column prop="status" label="状态" width="100">
           <template slot-scope="{row}">
             <el-tag :type="statusTagType(row.status)" size="small" effect="light">{{ statusLabel(row.status) }}</el-tag>
@@ -226,6 +234,7 @@ export default {
       try { const res = await getOrderPage(this.query); this.tableData = res.data.records; this.total = res.data.total } finally { this.loading = false }
     },
     async loadStations() { const res = await getStationList(); this.stations = res.data },
+    getStationName(id) { const s = this.stations.find(s => s.id === id); return s ? s.name : '-' },
     async loadStats() {
       try { const res = await getOrderStats(); this.orderStats = res.data } catch (e) { /* ignore */ }
     },

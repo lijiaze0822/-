@@ -23,7 +23,8 @@
         <el-table-column prop="address" label="地址" show-overflow-tooltip />
         <el-table-column prop="type" label="类型" width="80">
           <template slot-scope="{row}">
-            <el-tag size="small" :type="row.type==='HQ'?'danger':row.type==='BRANCH'?'':'warning'">
+            <el-tag size="small" :type="row.type==='HQ'?'danger':row.type==='BRANCH'?'':'warning'" effect="dark">
+              <i :class="row.type==='HQ'?'el-icon-s-home':row.type==='WAREHOUSE'?'el-icon-box':'el-icon-office-building'" style="margin-right:2px"></i>
               {{ {HQ:'总部',BRANCH:'分部',WAREHOUSE:'仓库'}[row.type] }}
             </el-tag>
           </template>

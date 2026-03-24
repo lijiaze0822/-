@@ -30,7 +30,10 @@
         </el-table-column>
         <el-table-column prop="status" label="状态" width="80">
           <template slot-scope="{row}">
-            <el-tag :type="row.status===1?'success':'info'" size="small">{{ row.status===1?'启用':'禁用' }}</el-tag>
+            <span style="display:inline-flex;align-items:center;gap:4px">
+              <span :style="{width:'8px',height:'8px',borderRadius:'50%',background:row.status===1?'#27ae60':'#c0c4cc',display:'inline-block'}"></span>
+              {{ row.status===1?'启用':'禁用' }}
+            </span>
           </template>
         </el-table-column>
         <el-table-column prop="createTime" label="创建时间" width="170" />
