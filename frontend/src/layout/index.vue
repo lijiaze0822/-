@@ -55,7 +55,7 @@
               <el-dropdown-item icon="el-icon-user" disabled>
                 <span>{{ {ADMIN:'管理员',DISPATCHER:'调度员',DRIVER:'司机'}[userInfo.role] || '用户' }}</span>
               </el-dropdown-item>
-              <el-dropdown-item divided icon="el-icon-key" command="password">修改密码</el-dropdown-item>
+              <el-dropdown-item divided icon="el-icon-user" command="profile">个人中心</el-dropdown-item>
               <el-dropdown-item icon="el-icon-switch-button" command="logout">退出登录</el-dropdown-item>
             </el-dropdown-menu>
           </el-dropdown>
@@ -132,9 +132,8 @@ export default {
         this.$store.dispatch('logout')
         this.$router.push('/login')
         this.$message.success('已退出登录')
-      } else if (cmd === 'password') {
-        this.pwdForm = { password: '', confirmPassword: '' }
-        this.pwdDialogVisible = true
+      } else if (cmd === 'profile') {
+        this.$router.push('/profile')
       }
     },
     handleGlobalSearch() {

@@ -52,6 +52,12 @@
           </el-descriptions>
         </el-card>
 
+        <!-- 路径地图 -->
+        <el-card shadow="hover" class="detail-card" style="margin-top:16px" v-if="originStation && destStation">
+          <div slot="header" class="card-header"><i class="el-icon-map-location" style="color:#2e86c1;margin-right:6px"></i><b>运输路径</b></div>
+          <div ref="routeMap" style="height:280px"></div>
+        </el-card>
+
         <!-- 操作面板 -->
         <el-card shadow="hover" class="detail-card" style="margin-top:16px" v-if="order && !['SIGNED','CANCELLED'].includes(order.status)">
           <div slot="header" class="card-header"><i class="el-icon-s-operation" style="color:#f39c12;margin-right:6px"></i><b>快捷操作</b></div>
@@ -127,6 +133,7 @@
 <script>
 import { getOrderDetail } from '@/api/order'
 import { calculateCarbon, getCarbonByOrder } from '@/api/carbon'
+import * as echarts from 'echarts'
 
 const STATUS_MAP = {
   CREATED: '待分派', ASSIGNED: '已分派', DISPATCHED: '已发车',
@@ -144,6 +151,7 @@ export default {
     }
   },
   created() { this.loadDetail() },
+  beforeDestroy() { if (this._routeChart) this._routeChart.dispose() },
   methods: {
     async loadDetail() {
       this.loading = true
@@ -159,7 +167,34 @@ export default {
           const carbonRes = await getCarbonByOrder(this.$route.params.id)
           this.carbonData = carbonRes.data
         } catch (e) { /* no carbon data yet */ }
+        this.$nextTick(() => this.renderRouteMap())
       } finally { this.loading = false }
+    },
+    renderRouteMap() {
+      if (!this.$refs.routeMap || !this.originStation || !this.destStation) return
+      const chart = echarts.init(this.$refs.routeMap)
+      const from = this.originStation
+      const to = this.destStation
+      chart.setOption({
+        xAxis: { show: false, min: Math.min(from.lng, to.lng) - 2, max: Math.max(from.lng, to.lng) + 2 },
+        yAxis: { show: false, min: Math.min(from.lat, to.lat) - 2, max: Math.max(from.lat, to.lat) + 2 },
+        series: [
+          { type: 'effectScatter', coordinateSystem: 'cartesian2d',
+            symbolSize: 20, rippleEffect: { brushType: 'stroke', scale: 3 },
+            data: [
+              { value: [from.lng, from.lat], name: from.name, itemStyle: { color: '#27ae60' } },
+              { value: [to.lng, to.lat], name: to.name, itemStyle: { color: '#e74c3c' } }
+            ],
+            label: { show: true, formatter: '{b}', position: 'top', fontSize: 13, fontWeight: 500 }
+          },
+          { type: 'lines', coordinateSystem: 'cartesian2d',
+            effect: { show: true, period: 4, trailLength: 0.3, symbol: 'arrow', symbolSize: 8, color: '#2e86c1' },
+            lineStyle: { color: '#2e86c1', width: 2, curveness: 0.2 },
+            data: [{ coords: [[from.lng, from.lat], [to.lng, to.lat]] }]
+          }
+        ]
+      })
+      this._routeChart = chart
     },
     async handleCalculateCarbon() {
       this.calculating = true

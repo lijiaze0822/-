@@ -85,6 +85,18 @@ const routes = [
         meta: { title: '库存管理', icon: 'el-icon-box' }
       },
       {
+        path: 'settings',
+        name: 'Settings',
+        component: () => import('@/views/settings/index.vue'),
+        meta: { title: '系统配置', icon: 'el-icon-setting', roles: ['ADMIN'] }
+      },
+      {
+        path: 'profile',
+        name: 'Profile',
+        component: () => import('@/views/profile/index.vue'),
+        meta: { title: '个人中心', hidden: true }
+      },
+      {
         path: 'about',
         name: 'About',
         component: () => import('@/views/about/index.vue'),

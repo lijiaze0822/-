@@ -100,7 +100,8 @@ export default {
       tableData: [], total: 0
     }
   },
-  created() { this.loadData(); this.loadStats() },
+  created() { this.loadData(); this.loadStats(); this.startAutoRefresh() },
+  beforeDestroy() { this.stopAutoRefresh() },
   methods: {
     async loadData() {
       this.loading = true
@@ -130,6 +131,8 @@ export default {
         this.loadData()
       } finally { this.scanning = false }
     },
+    startAutoRefresh() { this._refreshTimer = setInterval(() => { this.loadData(); this.loadStats() }, 30000) },
+    stopAutoRefresh() { if (this._refreshTimer) clearInterval(this._refreshTimer) },
     handleProcess(row) {
       this.$prompt('请输入处理备注', '处理预警', { confirmButtonText: '确定', cancelButtonText: '取消' })
         .then(async ({ value }) => {
