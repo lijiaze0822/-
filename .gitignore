@@ -1,0 +1,23 @@
+# Backend
+backend/target/
+backend/*.iml
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.cursor/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Docs source
+开题报告书.docx

@@ -1,0 +1,24 @@
+// 绿色智能物流管理系统 - 全局配色变量
+$color-primary: #1a5276;
+$color-primary-light: #2e86c1;
+$color-primary-lighter: #4fc3f7;
+$color-success: #27ae60;
+$color-warning: #f39c12;
+$color-danger: #e74c3c;
+$color-info: #8e44ad;
+
+$color-text: #303133;
+$color-text-regular: #606266;
+$color-text-secondary: #909399;
+$color-text-placeholder: #c0c4cc;
+
+$color-bg: #f0f2f5;
+$color-bg-card: #ffffff;
+$color-border: #ebeef5;
+
+$sidebar-bg: #0c2340;
+$sidebar-text: #8fa8c8;
+$sidebar-active: #4fc3f7;
+
+$gradient-primary: linear-gradient(135deg, $color-primary, $color-primary-light);
+$gradient-sidebar: linear-gradient(180deg, #0c2340 0%, #0a1b30 100%);
