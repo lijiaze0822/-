@@ -79,6 +79,21 @@
         </el-col>
       </el-row>
 
+      <el-divider />
+
+      <h3><i class="el-icon-s-tools" style="color:#2e86c1;margin-right:6px"></i>开发工具</h3>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <el-button type="primary" size="small" icon="el-icon-plus" @click="generateTestData(10)" :loading="generating">
+          生成10条测试订单
+        </el-button>
+        <el-button type="warning" size="small" icon="el-icon-plus" @click="generateTestData(50)" :loading="generating">
+          生成50条测试订单
+        </el-button>
+        <el-button type="danger" size="small" icon="el-icon-plus" @click="generateTestData(100)" :loading="generating">
+          生成100条测试订单
+        </el-button>
+      </div>
+
       <div class="about-footer">
         <p>版本 v1.0.0 | 河北地质大学 本科毕业设计</p>
       </div>
@@ -87,10 +102,13 @@
 </template>
 
 <script>
+import request from '@/utils/request'
+
 export default {
   name: 'About',
   data() {
     return {
+      generating: false,
       modules: [
         { title: '基础档案与权限管理', desc: 'RBAC三角色权限，网点/车辆/司机管理', icon: 'el-icon-user-solid', color: '#2e86c1' },
         { title: '智能订单生命周期管理', desc: '订单全流程状态流转与追踪', icon: 'el-icon-document', color: '#27ae60' },
@@ -99,6 +117,19 @@ export default {
         { title: '运营数据分析看板', desc: 'ECharts多维度数据可视化', icon: 'el-icon-data-analysis', color: '#8e44ad' },
         { title: '异常预警与库存联动', desc: '超时/超重/库存不足预警', icon: 'el-icon-warning', color: '#e67e22' }
       ]
+    }
+  },
+  methods: {
+    async generateTestData(count) {
+      this.generating = true
+      try {
+        const res = await request.post(`/test-data/generate-orders?count=${count}`)
+        this.$message.success(`成功生成 ${res.data} 条测试订单`)
+      } catch (e) {
+        this.$message.error('生成失败，请确认已登录管理员账号')
+      } finally {
+        this.generating = false
+      }
     }
   }
 }

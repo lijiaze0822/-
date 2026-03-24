@@ -10,6 +10,22 @@
       <el-button type="primary" size="small" icon="el-icon-printer" @click="printDetail">打印</el-button>
     </div>
 
+    <!-- 全流程步骤条 -->
+    <el-card shadow="hover" class="detail-card" style="margin-bottom:20px" v-if="order">
+      <el-steps :active="statusStep" finish-status="success" align-center>
+        <el-step title="创建" icon="el-icon-document-add" :description="getStepTime('CREATED')"></el-step>
+        <el-step title="分派" icon="el-icon-s-custom" :description="getStepTime('ASSIGNED')"></el-step>
+        <el-step title="发车" icon="el-icon-truck" :description="getStepTime('DISPATCHED')"></el-step>
+        <el-step title="运输" icon="el-icon-position" :description="getStepTime('IN_TRANSIT')"></el-step>
+        <el-step title="送达" icon="el-icon-box" :description="getStepTime('DELIVERED')"></el-step>
+        <el-step title="签收" icon="el-icon-circle-check" :description="getStepTime('SIGNED')"
+          :status="order.status==='CANCELLED'?'error':undefined"></el-step>
+      </el-steps>
+      <div v-if="order.status==='CANCELLED'" style="text-align:center;margin-top:8px">
+        <el-tag type="danger" effect="dark">订单已取消</el-tag>
+      </div>
+    </el-card>
+
     <el-row :gutter="20" v-if="order">
       <el-col :span="16">
         <el-card shadow="hover" class="detail-card">
@@ -120,6 +136,13 @@ const STATUS_MAP = {
 export default {
   name: 'OrderDetail',
   data() { return { loading: false, calculating: false, order: null, statusLogs: [], carbonData: null, originStation: null, destStation: null, driverInfo: null, vehicleInfo: null } },
+  computed: {
+    statusStep() {
+      if (!this.order) return 0
+      const steps = { CREATED: 0, ASSIGNED: 1, DISPATCHED: 2, IN_TRANSIT: 3, DELIVERED: 4, SIGNED: 5, CANCELLED: 5 }
+      return steps[this.order.status] || 0
+    }
+  },
   created() { this.loadDetail() },
   methods: {
     async loadDetail() {
@@ -150,6 +173,12 @@ export default {
     statusTagType(s) {
       const m = { CREATED: 'info', ASSIGNED: '', DISPATCHED: 'warning', IN_TRANSIT: 'warning', DELIVERED: 'success', SIGNED: 'success', CANCELLED: 'danger' }
       return m[s] || 'info'
+    },
+    getStepTime(status) {
+      if (!this.statusLogs) return ''
+      const log = this.statusLogs.find(l => l.toStatus === status)
+      if (!log || !log.createTime) return ''
+      return log.createTime.substring(5, 16)
     },
     printDetail() {
       window.print()

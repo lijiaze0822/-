@@ -17,8 +17,17 @@
                 <el-option v-for="s in stations" :key="s.id" :label="s.name" :value="s.id" />
               </el-select>
             </el-form-item>
+            <el-form-item label="关联订单">
+              <el-select v-model="linkedOrderId" placeholder="选择订单(可选)" clearable filterable style="width:100%">
+                <el-option v-for="o in pendingOrders" :key="o.id" :label="o.orderNo+' - '+o.senderName+'→'+o.receiverName" :value="o.id" />
+              </el-select>
+            </el-form-item>
             <el-button type="primary" style="width:100%" :loading="loading" @click="handleOptimize" icon="el-icon-s-promotion">
               开始路径优化
+            </el-button>
+            <el-button v-if="routeResults && linkedOrderId" type="success" style="width:100%;margin-top:8px;margin-left:0"
+              @click="applyToOrder" icon="el-icon-check">
+              应用到订单
             </el-button>
           </el-form>
 
@@ -172,6 +181,7 @@
 <script>
 import { optimizeRoute, getSegments, addSegment, updateSegment, deleteSegment } from '@/api/route'
 import { getStationList } from '@/api/station'
+import request from '@/utils/request'
 import * as echarts from 'echarts'
 
 export default {
@@ -179,8 +189,8 @@ export default {
   data() {
     return {
       loading: false,
-      stations: [], segments: [],
-      startStationId: null, endStationId: null,
+      stations: [], segments: [], pendingOrders: [],
+      startStationId: null, endStationId: null, linkedOrderId: null,
       routeResults: null, selectedRoute: 'shortest', noRouteFound: false,
       stationMap: {}, chart: null,
       segmentDialogVisible: false,
@@ -211,12 +221,34 @@ export default {
     }
   },
   watch: { selectedRoute() { this.renderChart() } },
-  created() { this.loadStations(); this.loadSegments() },
+  created() { this.loadStations(); this.loadSegments(); this.loadPendingOrders() },
   mounted() { this.initChart() },
   beforeDestroy() { this.chart && this.chart.dispose() },
   methods: {
     async loadStations() { const res = await getStationList(); this.stations = res.data },
     async loadSegments() { const res = await getSegments(); this.segments = res.data },
+    async loadPendingOrders() {
+      try {
+        const res = await request.get('/order/page', { params: { current: 1, size: 50, status: 'CREATED' } })
+        this.pendingOrders = res.data.records || []
+      } catch (e) { /* ignore */ }
+    },
+    async applyToOrder() {
+      const result = this.routeResults[this.selectedRoute]
+      if (!result) { this.$message.warning('请先选择一个方案'); return }
+      try {
+        await request.put('/order', {
+          id: this.linkedOrderId,
+          plannedDistance: result.totalDistance,
+          plannedRoute: JSON.stringify(result.path),
+          originStationId: this.startStationId,
+          destStationId: this.endStationId,
+          freightFee: result.totalFee
+        })
+        this.$message.success('路径已应用到订单')
+        this.loadPendingOrders()
+      } catch (e) { /* handled */ }
+    },
     getStationName(id) { const s = this.stations.find(s => s.id === id); return s ? s.name.replace(/[总部分部中转仓配送站分拨中心]+/g, '').trim().substring(0, 3) : id },
     initChart() {
       this.chart = echarts.init(this.$refs.mapChart)
