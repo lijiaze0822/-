@@ -1,10 +1,18 @@
 # Backend
 backend/target/
 backend/*.iml
+backend/.mvn/wrapper/maven-wrapper.jar
+backend/.mvn/wrapper/maven-wrapper.properties
+backend/**/logs/
+backend/**/log/
 
 # Frontend
 frontend/node_modules/
 frontend/dist/
+frontend/.npm/
+frontend/.pnpm-store/
+frontend/.cache/
+frontend/.eslintcache
 
 # IDE
 .idea/
@@ -18,6 +26,35 @@ Thumbs.db
 
 # Logs
 *.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
 
 # Docs source
 开题报告书.docx
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Build / temp
+tmp/
+temp/
+*.tmp
+
+# Java
+*.class
+.classpath
+.project
+.settings/
+
+# Maven
+.mvn/timing.properties
+dependency-reduced-pom.xml
+
+# Test outputs
+coverage/
+*.lcov

@@ -173,3 +173,50 @@ lta/
 - 柴油排放因子：2.61 kgCO₂/L
 - 汽油排放因子：2.30 kgCO₂/L
 - 电力排放因子：0.581 kgCO₂/kWh
+
+## 十、开发分支流程（推荐）
+
+为保证主分支稳定，建议使用 `main / dev / feature/*` 模型：
+
+- `main`：仅保留可发布代码，不直接开发
+- `dev`：日常集成分支，所有功能先合并到 `dev`
+- `feature/*`：功能开发分支，例如 `feature/inventory-warning`
+
+### 1) 初始化分支
+
+```bash
+# 基于 main 创建并推送 dev
+git checkout main
+git pull origin main
+git checkout -b dev
+git push -u origin dev
+```
+
+### 2) 开发新功能
+
+```bash
+# 从 dev 拉出功能分支
+git checkout dev
+git pull origin dev
+git checkout -b feature/your-feature-name
+```
+
+开发完成后提交并推送：
+
+```bash
+git add .
+git commit -m "feat: your feature description"
+git push -u origin feature/your-feature-name
+```
+
+### 3) 合并流程
+
+1. 提交 PR：`feature/*` → `dev`
+2. 测试通过后，阶段发布时再由 `dev` → `main`
+3. 发布后将 `main` 的变更回合并到 `dev`，避免分叉
+
+### 4) 常用命名建议
+
+- 功能：`feature/order-track`
+- 修复：`fix/inventory-null-check`
+- 重构：`refactor/route-service`
